@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignBridge · Every voice, one classroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<style>
+:root{--rose:#5e8c3a;--rose2:#d9e8c4;--blush:#fbf8ec;--lilac:#4f7a3a;--lil2:#eaf1dc;--plum:#2e3a28;--gold:#c9a24a;--mint:#3fb68b;--mut:#76836a;--card:#fffef6;--line:#e6e4cf}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--plum);background:radial-gradient(circle at 10% 0,#e6f0cf 0,transparent 45%),radial-gradient(circle at 95% 15%,#f3ecc9 0,transparent 40%),var(--blush);min-height:100vh}
+h1,h2,h3,.serif{font-family:'Playfair Display',Georgia,serif;margin:0}
+header{max-width:1150px;margin:0 auto;padding:22px 18px 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.logo{font-size:32px;font-weight:800}.logo i{color:var(--rose);font-style:italic}
+.tag{font-size:12px;color:var(--mut);letter-spacing:.04em}
+.pill{font-size:12px;border-radius:99px;padding:6px 14px;background:var(--lil2);color:var(--lilac);font-weight:700}
+.pill.ok{background:#d9f5ea;color:#1d8a62}.pill.err{background:#ffe0e3;color:#c4374a}
+nav{max-width:1150px;margin:8px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;color:var(--plum);border-radius:99px;padding:10px 20px;font:700 14px 'DM Sans';cursor:pointer;transition:.2s}
+.tab.on{background:linear-gradient(135deg,var(--rose),#86b25c);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(94,140,58,.3)}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.grid{display:grid;gap:18px;grid-template-columns:1fr 1fr}.g3{grid-template-columns:2fr 1fr}
+@media(max-width:860px){.grid,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 14px 40px rgba(94,140,58,.09)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:14px 0 8px}
+.btn{border:0;border-radius:99px;padding:10px 18px;font:700 13px 'DM Sans';cursor:pointer;background:var(--lil2);color:var(--lilac);transition:.15s}
+.btn:hover{transform:translateY(-2px)}.btn.p{background:linear-gradient(135deg,var(--rose),#86b25c);color:#fff}
+.btn.l{background:linear-gradient(135deg,var(--lilac),#7fae6a);color:#fff}.btn.sos{background:#ffe0e3;color:#c4374a}
+.stage{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#3f5230,#222d1c);margin-top:12px}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#d9e8c4;font-size:14px}
+.hud{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);border-radius:16px;padding:8px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.hud b{font-size:28px}.hud small{display:block;color:var(--rose)}
+.bub{position:absolute;bottom:12px;left:12px;right:12px;text-align:center}
+.bub span{display:inline-block;background:#fff;border-radius:18px;padding:10px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .35s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.pal{grid-template-columns:repeat(2,1fr)}}
+.pc{border:1px solid var(--line);background:var(--blush);border-radius:18px;padding:10px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:700;color:var(--plum);transition:.15s}
+.pc:hover{background:var(--rose2);transform:translateY(-2px)}.pc b{display:block;font-size:26px}
+#tx,#out,.box{background:var(--blush);border:1px solid var(--line);border-radius:18px;padding:14px;font-size:14px;line-height:1.6}
+#tx{height:150px;overflow:auto}#out{min-height:150px}
+.st{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:14px 0 10px}
+.stb{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:8px 12px;font:700 13px 'DM Sans';color:var(--mut);cursor:pointer}
+.stb.on{color:var(--rose);border-color:var(--rose)}
+.bar{height:12px;border-radius:99px;background:var(--lil2);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .12s}
+.stat{text-align:center;background:var(--blush);border-radius:18px;padding:12px;border:1px solid var(--line)}
+.stat b{display:block;font:800 26px 'Playfair Display';color:var(--rose)}.stat span{font-size:11px;color:var(--mut)}
+.big{font-size:76px;text-align:center;line-height:1}
+.xp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.xp div{background:#fff;color:var(--rose);font:800 26px 'Playfair Display';padding:14px 26px;border-radius:22px;text-align:center;animation:up 1.6s forwards}
+@keyframes up{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-34px)}}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-size:11px;text-transform:uppercase}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:14px 'DM Sans';color:var(--plum);background:#fff}
+dialog{border:0;border-radius:26px;padding:22px;max-width:400px;width:90%;box-shadow:0 30px 80px rgba(46,58,40,.35)}dialog::backdrop{background:rgba(46,58,40,.45)}
+.hide{display:none}.cm{max-width:82%;padding:8px 14px;border-radius:16px;margin:6px 0;font-size:14px}.cm small{display:block;font-size:10px;color:var(--mut);font-weight:700}.me{background:var(--lil2);margin-left:auto}.th{background:#fffdf0;border:1px solid var(--line)}.foot{text-align:center;color:var(--mut);font-size:12px;padding:26px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rose2);margin-right:4px}.dot.on{background:var(--mint)}
+</style></head><body>
+<header>
+ <div><div class="logo">🤟 Sign<i>Bridge</i></div><div class="tag">Designed by women · for every voice in the classroom</div></div>
+ <div class="row"><span id="pill" class="pill">Vision: loading…</span><span id="dbp" class="pill">SQL: loading…</span>
+ <span class="tag"><i class="dot" id="camDot"></i>Cam <i class="dot" id="micDot"></i>Mic</span><button class="btn" id="openSet">✿ Settings</button></div>
+</header>
+<nav><button class="tab on" data-t="live">Interpret</button><button class="tab" data-t="arena">Sign Arena</button><button class="tab" data-t="journal">My Journal</button></nav>
+<main>
+<section id="v-live" class="grid">
+ <div class="card"><div class="row"><h2>Express <small class="tag">sign → voice</small></h2><button class="btn p cam">Start Camera</button></div>
+  <div class="stage"><video id="v1" autoplay playsinline muted></video><canvas id="c1"></canvas><div class="hint" id="hint">Press “Start Camera” and show a sign,<br>or tap a card below.</div>
+   <div class="hud"><b id="hE">🖐️</b><div><span id="hN">No sign</span><small id="hC">0%</small></div></div><div class="bub" id="bub"></div></div>
+  <div class="lbl">Try a sign (simulation)</div><div class="pal" id="pal"></div>
+  <div class="lbl">Your message (signs add up here)</div><div id="msg" class="box" style="min-height:48px"></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn p" id="msgSpeak">🔊 Speak all</button><button class="btn" id="msgBack">⌫ Undo</button><button class="btn" id="msgClr">Clear</button></div></div>
+ <div class="card"><div class="row"><h2>Listen <small class="tag">speech → notes</small></h2><div class="row"><select id="lang" style="width:auto"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="hi-IN">हिन्दी</option></select><button class="btn l" id="micBtn">Start Classroom Mic</button></div></div>
+  <div class="tag" id="mst" style="margin-top:8px">Mic is off</div><div id="tx" style="margin-top:6px"><span style="color:var(--mut)">Live captions appear here…</span></div>
+  <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="sample">Insert sample lecture</button><button class="btn" id="clr">Clear</button><button class="btn p" id="simp">✨ Simplify &amp; save</button></div>
+  <div class="st"><button class="stb on" data-s="eli">Simple summary</button><button class="stb" data-s="gl">Key terms</button><button class="stb" data-s="qz">Quiz</button></div>
+  <div id="out"><span style="color:var(--mut)">Add lecture text, then press “Simplify &amp; save”.</span></div></div>
+<div class="card" style="grid-column:1/-1"><div class="row"><h2>Conversation <small class="tag">sign / type / tap → voice · they speak → text</small></h2><button class="btn l" id="bigB">🔍 Big captions</button></div>
+<div class="grid" style="margin-top:12px"><div><div class="lbl" style="margin-top:0">Type to speak</div><div class="row" style="flex-wrap:nowrap"><input id="typed" placeholder="Type what you want to say…"><button class="btn p" id="typeGo">🔊 Speak</button></div>
+<div class="lbl">Tap a phrase</div><div class="row" style="justify-content:flex-start" id="board"></div></div>
+<div><div class="lbl" style="margin-top:0">Conversation log</div><div id="chat" class="box" style="height:250px;overflow:auto"></div></div></div></div>
+</section>
+<section id="v-arena" class="grid g3 hide">
+ <div class="card"><div class="row"><h2>Sign Arena</h2><div class="row"><button class="btn p cam">Start Camera</button><button class="btn" id="simWin">Simulate match</button></div></div>
+  <div class="stage"><video id="v2" autoplay playsinline muted></video><canvas id="c2"></canvas><div class="hud">Seeing: <span id="see">—</span></div><div class="xp" id="xpPop"></div></div></div>
+ <div class="card"><div class="lbl" style="margin-top:0">Current challenge</div><div class="big" id="cE">✌️</div><h3 id="cT" style="text-align:center;margin:8px 0 16px">Show Victory</h3>
+  <div class="row tag"><span>Hold steady 1.5s</span><span id="hP">0%</span></div><div class="bar"><i id="hB"></i></div>
+  <div class="grid" style="gap:10px;margin-top:16px"><div class="stat"><b id="xp">0</b><span>XP</span></div><div class="stat"><b id="stk">0</b><span>Streak</span></div></div>
+  <div class="row tag" style="margin-top:14px"><span id="lvl">Level 1</span><span>next at 500 XP</span></div><div class="bar"><i id="lB" style="background:var(--lilac)"></i></div></div>
+</section>
+<section id="v-journal" class="hide">
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px"><div class="stat"><b id="sN">0</b><span>Signs interpreted</span></div><div class="stat"><b id="sX">0</b><span>Arena XP</span></div><div class="stat"><b id="sL">0</b><span>Lectures saved</span></div></div>
+ <div class="grid"><div class="card"><h3>Most-used signs</h3><div id="top" class="box" style="margin-top:10px"></div><h3 style="margin-top:18px">Recent activity</h3><div id="rec" style="margin-top:10px"></div></div>
+  <div class="card"><h3>Saved lecture notes</h3><div id="nts" style="margin-top:10px"></div>
+   <h3 style="margin-top:18px">SQL console</h3><p class="tag">Your data lives in a real SQLite database in this browser. Tables: detections, arena, notes, chat.</p>
+   <textarea id="sql" rows="2">SELECT gesture, COUNT(*) AS times FROM detections GROUP BY gesture</textarea>
+   <div class="row" style="margin:8px 0"><button class="btn l" id="runq">Run query</button><button class="btn sos" id="wipe">Delete all my data</button></div><div id="qo"></div></div></div>
+</section>
+</main>
+<div class="foot serif">Made with care by women, for everyone who speaks with their hands. 🌿</div>
+<div id="big" class="hide" style="position:fixed;inset:0;z-index:50;background:var(--plum);color:#fffef0;padding:28px;overflow:auto"><button class="btn p" id="bigX">✕ Close</button><div id="bigT" class="serif" style="font-size:clamp(28px,6vw,64px);line-height:1.3;margin-top:16px"></div></div>
+<dialog id="dlg"><h3>Settings</h3><p class="lbl">Voice</p><select id="voice"></select>
+ <p class="lbl">Speech rate: <b id="rv">1.0</b>×</p><input id="rate" type="range" min=".7" max="1.5" step=".05" value="1">
+ <p class="lbl">Gesture sensitivity: <b id="sv">75</b>%</p><input id="sens" type="range" min="60" max="95" value="75">
+ <div class="row" style="margin-top:16px"><button class="btn" id="tv">Test voice</button><button class="btn p" id="cls">Done</button></div></dialog>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const G={Pointing_Up:['☝️','Pointing Up','I have a question.'],Open_Palm:['✋','Open Palm','Excuse me, please pause.'],Thumb_Up:['👍','Thumbs Up','Yes, I understand.'],Thumb_Down:['👎','Thumbs Down','Could you please explain that again?'],Victory:['✌️','Victory','I agree with this point.'],ILoveYou:['🤟','I Love You','Thank you so much!'],Closed_Fist:['✊','Closed Fist','I need a quick two-minute break.'],OK_Sign:['👌','OK Sign','All clear, ready to proceed.'],P01110:['🖖','Three fingers (W)','Water, please.'],P01111:['🖐️','Four fingers','Please wait a moment.'],P11000:['👆','L shape','Please look at me.'],P10001:['🤙','Call me (Y)','Please call my phone.'],P01001:['🤘','Horns','I need the washroom.'],P11100:['🆘','Thumb + 2 fingers','Please help me.']};
+const S={view:'live',rate:1,sens:.75,voice:null,last:{},stream:null,rec:null,lastT:-1,hold:0,lastTs:0,xp:0,stk:0,target:'Victory',micOn:false,fin:'',simp:null,st:'eli'};
+
+/* ---------- SQL (sql.js / SQLite, saved in localStorage) ---------- */
+let DB=null;
+const b64=u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+function persist(){try{localStorage.setItem('sb_db',b64(DB.export()))}catch(e){}}
+function q(s,p=[]){if(!DB)return[];const st=DB.prepare(s);st.bind(p);const r=[];while(st.step())r.push(st.getAsObject());st.free();return r}
+function run(s,p=[]){if(!DB)return;DB.run(s,p);persist()}
+const now=()=>new Date().toISOString().slice(0,16).replace('T',' ');
+(async()=>{try{
+ const SQL=await initSqlJs({locateFile:f=>'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/'+f});
+ let saved=null;try{saved=localStorage.getItem('sb_db')}catch(e){}
+ DB=saved?new SQL.Database(unb64(saved)):new SQL.Database();
+ DB.run('CREATE TABLE IF NOT EXISTS detections(id INTEGER PRIMARY KEY,ts TEXT,gesture TEXT,phrase TEXT,conf REAL);CREATE TABLE IF NOT EXISTS arena(id INTEGER PRIMARY KEY,ts TEXT,gesture TEXT,xp INTEGER);CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,ts TEXT,body TEXT,summary TEXT);CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY,ts TEXT,who TEXT,text TEXT)');
+ S.xp=q('SELECT COALESCE(SUM(xp),0) x FROM arena')[0].x;S.stk=0;showXP();
+ $('dbp').textContent='SQL: ready';$('dbp').className='pill ok';renderJ();
+}catch(e){console.error(e);$('dbp').textContent='SQL: offline (not saving)';$('dbp').className='pill err'}})();
+
+/* ---------- UI ---------- */
+$('pal').innerHTML=Object.entries(G).map(([k,v])=>`<button class="pc" data-g="${k}"><b>${v[0]}</b>${v[1]}<small style="display:block;font-weight:400;color:var(--mut)">${v[2]}</small></button>`).join('');
+document.querySelectorAll('.pc').forEach(b=>b.onclick=()=>detect(b.dataset.g,1));
+document.querySelectorAll('.sos2').forEach(b=>b.onclick=()=>speak(b.dataset.p,true));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.view=b.dataset.t;
+ ['live','arena','journal'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==S.view));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));S.hold=0;setHold(0);if(S.view==='journal')renderJ()});
+const hud=(e,n,c)=>{$('hE').textContent=e;$('hN').textContent=n;$('hC').textContent=Math.round(c*100)+'%'};
+$('openSet').onclick=()=>$('dlg').showModal();$('cls').onclick=()=>$('dlg').close();
+$('rate').oninput=e=>{S.rate=+e.target.value;$('rv').textContent=S.rate.toFixed(2)};
+$('sens').oninput=e=>{S.sens=e.target.value/100;$('sv').textContent=e.target.value};
+function loadV(){const vs=speechSynthesis.getVoices();$('voice').innerHTML=vs.map((v,i)=>`<option value="${i}">${esc(v.name)} (${v.lang})</option>`).join('');const p=vs.findIndex(v=>v.lang.startsWith('en'));if(p>=0)$('voice').value=p;S.voice=vs[+$('voice').value]||null}
+if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+$('voice').onchange=()=>S.voice=speechSynthesis.getVoices()[+$('voice').value]||null;
+$('tv').onclick=()=>speak('Hello class! SignBridge is ready.',true);
+
+/* ---------- Speech out ---------- */
+function speak(t,force){
+ const n=Date.now();if(!force&&n-(S.last[t]||0)<3500)return false;S.last[t]=n;
+ if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=S.rate;if(S.voice)u.voice=S.voice;speechSynthesis.speak(u)}
+ $('bub').innerHTML='<span>🔊 '+esc(t)+'</span>';setTimeout(()=>$('bub').innerHTML='',3200);return true;
+}
+function detect(k,c){commit(k,c)}
+function chime(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t=a.currentTime+i*.12;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+
+/* ---------- Vision (MediaPipe) + camera ---------- */
+(async()=>{try{
+ const M=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs');
+ const fs=await M.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm');
+ const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:d},runningMode:'VIDEO',numHands:1});
+ try{S.rec=await M.GestureRecognizer.createFromOptions(fs,opt('GPU'))}catch(e){S.rec=await M.GestureRecognizer.createFromOptions(fs,opt('CPU'))}
+ S.M=M;S.conn=M.GestureRecognizer.HAND_CONNECTIONS;$('pill').textContent='Vision: ready';$('pill').className='pill ok';
+}catch(e){console.error(e);$('pill').textContent='Vision: offline (use cards)';$('pill').className='pill err'}})();
+async function startCam(){
+ if(S.stream)return;
+ if(!navigator.mediaDevices){alert('Camera needs a secure page. Open this file in Chrome or Edge.');return}
+ try{S.stream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:false});
+  ['v1','v2'].forEach(i=>$(i).srcObject=S.stream);$('camDot').classList.add('on');$('hint').style.display='none';
+  document.querySelectorAll('.cam').forEach(b=>b.textContent='Camera on ✓');loop();
+ }catch(e){alert('Camera unavailable ('+e.name+'). Please allow camera access, or use the simulation cards.')}}
+document.querySelectorAll('.cam').forEach(b=>b.onclick=startCam);
+function pat(lm){const d=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);return(d(4,17)>d(3,17)*1.15?'1':'0')+[[8,6],[12,10],[16,14],[20,18]].map(([t,p])=>d(0,t)>d(0,p)*1.08?'1':'0').join('')}
+function okSign(lm){const d=(a,b)=>Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y),ext=(t,p)=>d(0,t)>d(0,p)*1.05;return d(4,8)/(d(0,9)||1)<.35&&ext(12,10)&&ext(16,14)&&ext(20,18)}
+function loop(){
+ requestAnimationFrame(loop);if(!S.stream||!S.rec||S.view==='journal')return;
+ const a=S.view==='arena',v=$(a?'v2':'v1'),c=$(a?'c2':'c1');
+ if(v.readyState<2||v.currentTime===S.lastT)return;S.lastT=v.currentTime;
+ if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}
+ const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ let r;try{r=S.rec.recognizeForVideo(v,performance.now())}catch(e){return}
+ let k='None',sc=0;
+ if(r.landmarks&&r.landmarks.length){const lm=r.landmarks[0],du=new S.M.DrawingUtils(x);
+  du.drawConnectors(lm,S.conn,{color:'#ffffff',lineWidth:4});du.drawLandmarks(lm,{color:'#d9e8c4',fillColor:'#5e8c3a',radius:5});
+  if(r.gestures.length){k=r.gestures[0][0].categoryName;sc=r.gestures[0][0].score}
+  if(okSign(lm)&&(k==='None'||k==='Pointing_Up'||k==='Open_Palm'||sc<.9)){k='OK_Sign';sc=.92}else{const p='P'+pat(lm);if(G[p]){k=p;sc=.9}}}
+ const t=performance.now(),dt=Math.min(t-S.lastTs,100);S.lastTs=t;
+ if(G[k]&&sc>=S.sens){if(!a)hold1(k,sc);else{$('see').textContent=G[k][0]+' '+G[k][1];if(k===S.target){S.hold+=dt;setHold(S.hold/1500);if(S.hold>=1500)win()}else{S.hold=0;setHold(0)}}}
+ else if(!a){hud('🖐️','No sign',sc);S.cand=null}else{$('see').textContent='—';S.hold=0;setHold(0)}
+}
+
+/* ---------- Arena ---------- */
+const ORDER=Object.keys(G).sort((a,b)=>a==='Victory'?-1:b==='Victory'?1:0);
+const setHold=p=>{p=Math.max(0,Math.min(1,p));$('hB').style.width=p*100+'%';$('hP').textContent=Math.round(p*100)+'%'};
+function setTarget(k){S.target=k;$('cE').textContent=G[k][0];$('cT').textContent='Show '+G[k][1]}
+function showXP(){$('xp').textContent=S.xp;$('stk').textContent=S.stk;$('lvl').textContent='Level '+(Math.floor(S.xp/500)+1);$('lB').style.width=(S.xp%500)/5+'%'}
+function win(){S.hold=0;setHold(0);S.xp+=100;S.stk++;chime();showXP();
+ run('INSERT INTO arena(ts,gesture,xp) VALUES(?,?,100)',[now(),G[S.target][1]]);
+ $('xpPop').innerHTML='<div>+100 XP ✨<br><small>Beautiful!</small></div>';setTimeout(()=>$('xpPop').innerHTML='',1700);
+ const n=ORDER[(ORDER.indexOf(S.target)+1)%ORDER.length];setTimeout(()=>setTarget(n),900)}
+$('simWin').onclick=()=>{let p=0;const t=setInterval(()=>{p+=.1;setHold(p);if(p>=1){clearInterval(t);win()}},120)};
+setTarget('Victory');
+
+/* ---------- Speech in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function tx(i){const h=S.fin+(i?`<span style="color:var(--mut)"> ${esc(i)}</span>`:'');$('tx').innerHTML=h.trim()||'<span style="color:var(--mut)">Live captions appear here…</span>';$('tx').scrollTop=1e5;$('bigT').innerHTML=h;$('big').scrollTop=1e6}
+let mstream=null;const mst=t=>$('mst').textContent=t;
+$('micBtn').onclick=async()=>{
+ if(!SR){alert('Speech recognition works in Chrome or Edge.');return}
+ if(S.micOn){S.micOn=false;S.sr&&S.sr.stop();mst('Mic is off');return}
+ try{if(!mstream)mstream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('Microphone blocked. Allow it in the address bar. Open this page from http://localhost or a hosted link so the choice is remembered.');return}
+ S.micOn=true;$('micDot').classList.add('on');$('micBtn').textContent='Stop mic';startSR()};
+function startSR(){
+ const r=new SR();r.continuous=true;r.interimResults=true;r.lang=$('lang').value;S.sr=r;
+ r.onstart=()=>mst('🎙️ Listening…');
+ r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const z=e.results[i];if(z.isFinal){const t=z[0].transcript.trim();if(t){S.fin+=esc(t)+'. ';logC('They said',t)}}else it+=z[0].transcript}tx(it)};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.micOn=false;mst('Mic blocked')}};
+ r.onend=()=>{if(S.micOn)setTimeout(()=>{if(S.micOn)try{startSR()}catch(x){}},150);else{$('micDot').classList.remove('on');$('micBtn').textContent='Start Classroom Mic'}};
+ try{r.start()}catch(e){}}
+$('lang').onchange=()=>{if(S.micOn&&S.sr)S.sr.stop()};
+$('sample').onclick=()=>{S.fin='Today we are covering recursion and how it uses the call stack. Recursion is when a function calls itself to solve a smaller version of the same problem. Each call is pushed onto the stack, and when the base case is reached the calls return one by one. Next, a hash table stores key value pairs so a lookup takes constant time on average. We describe this speed using Big O notation, which measures how an algorithm scales as input grows. Finally, caching keeps frequently used data close by to reduce latency, and an API lets different programs talk to each other. ';tx('')};
+$('clr').onclick=()=>{S.fin='';S.simp=null;tx('');$('out').innerHTML='<span style="color:var(--mut)">Add lecture text, then press “Simplify &amp; save”.</span>'};
+
+/* ---------- Lecture simplifier ---------- */
+const DICT={recursion:'When a function solves a problem by calling itself on a smaller piece of it.','call stack':'A pile of pending function calls; the newest sits on top and finishes first.','base case':'The simple situation where a recursive function stops calling itself.','hash table':'A structure that finds values quickly by turning keys into positions.','big o':'A way to describe how much slower a program gets as data grows.',algorithm:'A step-by-step recipe a computer follows.',caching:'Keeping often-used data nearby so it loads faster.',latency:'The waiting time between asking and getting.',api:'Rules that let two programs talk to each other.',database:'An organized place to store and search information.',encryption:'Scrambling information so only the right person can read it.','machine learning':'Teaching computers to find patterns from examples.',bandwidth:'How much data can travel per second.',binary:'A number system of only 0s and 1s.'};
+const STOP=new Set('the a an and or but of to in on at is are was were be it this that for with as by we our you they from can will then when each so not also only into than its one all any'.split(' '));
+function simplify(text){
+ const low=text.toLowerCase(),ss=(text.replace(/\s+/g,' ').match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(s=>s.length>15);
+ let f=Object.keys(DICT).filter(k=>new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b').test(low));f=f.filter(k=>!f.some(o=>o!==k&&o.includes(k)));
+ const fr={};low.replace(/[^a-z\s]/g,' ').split(/\s+/).forEach(w=>{if(w.length>4&&!STOP.has(w))fr[w]=(fr[w]||0)+1});
+ const terms=f.slice(0,6).map(k=>({t:k.replace(/\b\w/g,c=>c.toUpperCase()),d:DICT[k]}));
+ if(terms.length<3)Object.entries(fr).sort((a,b)=>b[1]-a[1]).slice(0,4-terms.length).forEach(([w])=>terms.push({t:w[0].toUpperCase()+w.slice(1),d:'A key idea repeated in this lecture. Ask your teacher for an example.'}));
+ const top=ss.map((s,i)=>{let n=0;s.toLowerCase().split(/\W+/).forEach(w=>n+=fr[w]||0);f.forEach(k=>{if(s.toLowerCase().includes(k))n+=6});return{s,i,n:n/Math.sqrt(s.length)+(i?0:2)}}).sort((a,b)=>b.n-a.n).slice(0,3).sort((a,b)=>a.i-b.i).map(o=>o.s.length>150?o.s.slice(0,147)+'…':o.s);
+ const core=f.length?'This lecture is about '+f.slice(0,3).join(', ').replace(/, ([^,]*)$/,' and $1')+'. In plain English: '+DICT[f[0]]:(ss[0]||'');
+ return{core,top,terms,qz:{q:`In your own words, what is “${terms[0].t}” and why does it matter here?`,a:terms[0].d}}}
+function renderOut(){const d=S.simp;if(!d)return;
+ $('out').innerHTML=S.st==='eli'?`<div class="box" style="background:#fff;margin-bottom:10px">${esc(d.core)}</div>`+d.top.map(b=>`<div>🌿 ${esc(b)}</div>`).join(''):
+ S.st==='gl'?d.terms.map(t=>`<div class="box" style="background:#fff;margin-bottom:8px"><b style="color:var(--rose)">${esc(t.t)}</b><br>${esc(t.d)}</div>`).join(''):
+ `<div class="box" style="background:#fff"><b>${esc(d.qz.q)}</b><br><br><details><summary style="cursor:pointer;color:var(--lilac);font-weight:700">Reveal answer</summary>${esc(d.qz.a)}</details></div>`}
+document.querySelectorAll('.stb').forEach(b=>b.onclick=()=>{S.st=b.dataset.s;document.querySelectorAll('.stb').forEach(x=>x.classList.toggle('on',x===b));renderOut()});
+$('simp').onclick=()=>{const t=S.fin.replace(/<[^>]+>/g,'').trim();
+ if(t.length<30){$('out').textContent='Not enough lecture text yet. Speak into the mic or insert the sample.';return}
+ S.simp=simplify(t);renderOut();run('INSERT INTO notes(ts,body,summary) VALUES(?,?,?)',[now(),t,S.simp.core]);renderJ()};
+
+/* ---------- Journal (SQL queries) ---------- */
+function tbl(rows){if(!rows.length)return '<p class="tag">No results yet.</p>';const k=Object.keys(rows[0]);return '<table><tr>'+k.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+k.map(c=>`<td>${esc(r[c])}</td>`).join('')+'</tr>').join('')+'</table>'}
+function renderJ(){if(!DB)return;
+ $('sN').textContent=q('SELECT COUNT(*) c FROM detections')[0].c;$('sX').textContent=q('SELECT COALESCE(SUM(xp),0) c FROM arena')[0].c;$('sL').textContent=q('SELECT COUNT(*) c FROM notes')[0].c;
+ const top=q('SELECT gesture,COUNT(*) c FROM detections GROUP BY gesture ORDER BY c DESC LIMIT 5'),mx=top[0]?top[0].c:1;
+ $('top').innerHTML=top.length?top.map(r=>`<div class="row tag" style="margin:6px 0"><span style="width:110px">${esc(r.gesture)}</span><div class="bar" style="flex:1"><i style="width:${r.c/mx*100}%"></i></div><b>${r.c}</b></div>`).join(''):'<span class="tag">Your sign history will bloom here 🌿</span>';
+ $('rec').innerHTML=tbl(q('SELECT ts AS time,gesture,phrase FROM detections ORDER BY id DESC LIMIT 6'));
+ const n=q('SELECT ts,summary FROM notes ORDER BY id DESC LIMIT 3');$('nts').innerHTML=n.length?n.map(r=>`<div class="box" style="margin-bottom:8px"><span class="tag">${esc(r.ts)}</span><br>${esc(r.summary)}</div>`).join(''):'<p class="tag">Simplified lectures are saved here.</p>'}
+$('runq').onclick=()=>{const s=$('sql').value.trim();if(!/^select\b/i.test(s)){$('qo').innerHTML='<p class="tag">Only SELECT queries are allowed here.</p>';return}
+ try{$('qo').innerHTML=tbl(q(s))}catch(e){$('qo').innerHTML='<p class="tag">'+esc(e.message)+'</p>'}};
+$('wipe').onclick=()=>{if(DB&&confirm('Delete all saved signs, XP and notes?')){run('DELETE FROM detections;DELETE FROM arena;DELETE FROM notes;DELETE FROM chat');S.xp=0;S.stk=0;showXP();renderJ();$('qo').innerHTML=''}};
+
+S.msg=[];S.lc={};S.cand=null;
+function showMsg(){$('msg').textContent=S.msg.join(' ')||'Signs you make appear here…'}showMsg();
+function logC(who,text){run('INSERT INTO chat(ts,who,text) VALUES(?,?,?)',[now(),who,text]);const d=document.createElement('div');d.className='cm '+(who.startsWith('They')?'th':'me');d.innerHTML='<small>'+esc(who)+'</small>'+esc(text);$('chat').appendChild(d);$('chat').scrollTop=1e5;if(!who.startsWith('They')){$('bigT').innerHTML+='<div style="color:#d9e8c4;font-size:.6em">'+esc(text)+'</div>'}}
+function commit(k,c){const g=G[k];hud(g[0],g[1],c);S.msg.push(g[2]);showMsg();speak(g[2],true);run('INSERT INTO detections(ts,gesture,phrase,conf) VALUES(?,?,?,?)',[now(),g[1],g[2],+c.toFixed(2)]);logC('You (sign)',g[2])}
+function hold1(k,c){const g=G[k];hud(g[0],g[1],c);const t=performance.now();if(S.cand!==k){S.cand=k;S.ct=t;return}if(t-S.ct>700&&t-(S.lc[k]||0)>2500){S.lc[k]=t;commit(k,c)}}
+$('msgSpeak').onclick=()=>{const t=S.msg.join(' ');if(t)speak(t,true)};$('msgBack').onclick=()=>{S.msg.pop();showMsg()};$('msgClr').onclick=()=>{S.msg=[];showMsg()};
+function say(){const t=$('typed').value.trim();if(!t)return;speak(t,true);logC('You (typed)',t);$('typed').value=''}
+$('typeGo').onclick=say;$('typed').onkeydown=e=>{if(e.key==='Enter')say()};
+const PH=[['👋 Hello','Hello, I am deaf. Please look at me and speak slowly.'],['🙏 Thank you','Thank you so much.'],['✅ Yes','Yes.'],['❌ No','No.'],['🔁 Repeat','Could you please repeat that?'],['✍️ Write it','Please write it down or type it for me.'],['🐢 Slow down','Please speak slowly.'],['🚻 Washroom','Where is the washroom?'],['💧 Water','Could I have some water, please?'],['📞 Call family','Please call my family.'],['🩺 Doctor','I need a doctor.'],['🆘 Emergency','Emergency! I need help right now.']];
+$('board').innerHTML=PH.map((p,i)=>`<button class="btn ${i==11?'sos':'l'}" data-i="${i}">${p[0]}</button>`).join('');
+document.querySelectorAll('#board .btn').forEach(b=>b.onclick=()=>{const t=PH[b.dataset.i][1];speak(t,true);logC('You (tap)',t)});
+$('bigB').onclick=()=>$('big').classList.remove('hide');$('bigX').onclick=()=>$('big').classList.add('hide');
+</script></body></html>
